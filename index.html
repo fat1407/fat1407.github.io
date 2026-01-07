@@ -76,6 +76,7 @@
 
     <textarea id="textResult" placeholder="Hasil teks akan muncul di sini..."></textarea>
     <div class="info" id="wordCount">Jumlah Kata: 0</div>
+    <button id="resetCount" style="background:#34c759">Reset Jumlah Kata</button>
     <div class="hint">Gunakan cahaya terang & tulisan jelas</div>
   </div>
 
@@ -83,8 +84,11 @@
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
     const captureBtn = document.getElementById('capture');
+    const resetBtn = document.getElementById('resetCount');
     const textResult = document.getElementById('textResult');
     const wordCountEl = document.getElementById('wordCount');
+
+    let baseText = ""; // teks dasar sebelum reset hitung
 
     navigator.mediaDevices.getUserMedia({
       video: {
@@ -111,7 +115,8 @@
         tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT,
       });
 
-      textResult.value += '\n' + text.trim();
+      baseText += ' ' + text;
+      textResult.value = baseText.trim();
       hitungKata();
 
       captureBtn.textContent = 'Ambil Foto';
@@ -119,9 +124,17 @@
     };
 
     function hitungKata() {
-      const t = textResult.value.trim();
-      wordCountEl.textContent = 'Jumlah Kata: ' + (t ? t.split(/\s+/).length : 0);
+      const teks = textResult.value.toLowerCase();
+      const hanyaKata = teks.match(/\b[a-zA-Z]+\b/g);
+      const jumlah = hanyaKata ? hanyaKata.length : 0;
+      wordCountEl.textContent = 'Jumlah Kata: ' + jumlah;
     }
+
+    resetBtn.onclick = () => {
+      baseText = "";
+      textResult.value = "";
+      wordCountEl.textContent = 'Jumlah Kata: 0';
+    };
 
     textResult.addEventListener('input', hitungKata);
   </script>
